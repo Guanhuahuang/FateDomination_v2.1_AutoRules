@@ -1,0 +1,240 @@
+<!-- Fate/Domination Automatic Rules HUD (TTS XmlUI) -->
+<Defaults>
+    <Text color="#EAEFF5" fontSize="13" alignment="MiddleLeft" />
+    <Button color="#2D3748" textColor="#F7FAFC" fontSize="12" fontStyle="Bold" />
+    <Panel color="#1A202CEB" />
+</Defaults>
+
+<Panel id="fd_root" width="510" height="585" rectAlignment="UpperRight" offsetXY="-14 -14"
+       allowDragging="true" returnToOriginalPositionWhenReleased="false" color="#111622E8">
+
+    <VerticalLayout spacing="4" padding="8 8 8 8" childForceExpandHeight="false">
+
+        <!-- TOP HEADER BAR -->
+        <HorizontalLayout preferredHeight="32" spacing="4" childForceExpandWidth="false">
+            <Text id="fd_title" text="Fate/Domination 系统判定" fontSize="14" fontStyle="Bold" color="#F6E05E" flexibleWidth="1" />
+            <Button id="fd_btn_round_dec" text="-" preferredWidth="24" color="#374151" onClick="ui_changeRound(-1)" />
+            <Text id="fd_round_txt" text="第 1 轮" fontSize="13" fontStyle="Bold" color="#90CDF4" alignment="MiddleCenter" preferredWidth="58" />
+            <Button id="fd_btn_round_inc" text="+" preferredWidth="24" color="#374151" onClick="ui_changeRound(1)" />
+            <Button id="fd_btn_toggle" text="收起" preferredWidth="46" color="#4A5568" onClick="ui_toggleExpand" />
+        </HorizontalLayout>
+
+        <!-- PHASE BAR (Always visible even when collapsed) -->
+        <HorizontalLayout preferredHeight="30" spacing="4" childForceExpandWidth="false">
+            <Button text="◀ 上阶段" preferredWidth="68" color="#2D3748" onClick="ui_prevPhase" />
+            <Panel id="fd_phase_bg" color="#1E3A5F" flexibleWidth="1">
+                <Text id="fd_phase_txt" text="准备阶段 (Preparation)" fontSize="13" fontStyle="Bold" color="#4FC3F7" alignment="MiddleCenter" />
+            </Panel>
+            <Button text="下阶段 ▶" preferredWidth="68" color="#2B6CB0" onClick="ui_nextPhase" />
+        </HorizontalLayout>
+
+        <!-- COLLAPSIBLE BODY -->
+        <VerticalLayout id="fd_body" spacing="5" childForceExpandHeight="false" flexibleHeight="1">
+
+            <!-- ACTIVE EVENT & AUTO-MANA BANNER -->
+            <Panel preferredHeight="92" color="#182235F0" padding="6 6 5 5">
+                <VerticalLayout spacing="3" childForceExpandHeight="false">
+                    <HorizontalLayout preferredHeight="22" spacing="4" childForceExpandWidth="false">
+                        <Text id="fd_event_name" text="当前Event：未检测到（请翻开Event牌）" fontSize="13" fontStyle="Bold" color="#FBD38D" flexibleWidth="1" />
+                        <Text id="fd_event_mana" text="魔力 +0" fontSize="13" fontStyle="Bold" color="#68D391" alignment="MiddleRight" preferredWidth="64" />
+                    </HorizontalLayout>
+                    <Text id="fd_event_desc" text="翻开本轮Event牌放入事件槽后，系统自动识别规则与回魔量。" fontSize="11" color="#CBD5E0" preferredHeight="20" />
+                    <HorizontalLayout preferredHeight="26" spacing="4">
+                        <Button id="fd_btn_event_mana" text="按Event回魔" color="#2F855A" onClick="ui_applyEventMana" />
+                        <Button id="fd_btn_post_mana" text="工坊/地脉回魔" color="#2C7A7B" onClick="ui_applyPostMana" />
+                        <Button id="fd_btn_undo_mana" text="撤回魔力" color="#744210" onClick="ui_undoMana" />
+                        <Button id="fd_btn_auto_mana" text="自动回魔:开" color="#2B6CB0" onClick="ui_toggleAutoMana" />
+                    </HorizontalLayout>
+                </VerticalLayout>
+            </Panel>
+
+            <!-- NAVIGATION TABS -->
+            <HorizontalLayout preferredHeight="26" spacing="3">
+                <Button id="fd_tab_overview" text="总览/威力" color="#3182CE" onClick="ui_selectTab(overview)" />
+                <Button id="fd_tab_combat"   text="战场/位置" color="#2D3748" onClick="ui_selectTab(combat)" />
+                <Button id="fd_tab_skills"   text="技能判定"  color="#2D3748" onClick="ui_selectTab(skills)" />
+                <Button id="fd_tab_settings" text="工具/设置" color="#2D3748" onClick="ui_selectTab(settings)" />
+            </HorizontalLayout>
+
+            <!-- TAB 1: OVERVIEW (7 Player Rows) -->
+            <VerticalLayout id="fd_panel_overview" spacing="3" childForceExpandHeight="false" flexibleHeight="1">
+                <HorizontalLayout preferredHeight="20" spacing="2" childForceExpandWidth="false">
+                    <Text text="玩家" fontSize="11" color="#A0AEC0" preferredWidth="48" />
+                    <Text text="地点(地利)" fontSize="11" color="#A0AEC0" preferredWidth="98" />
+                    <Text text="魔力" fontSize="11" color="#A0AEC0" alignment="MiddleCenter" preferredWidth="40" />
+                    <Text text="战果" fontSize="11" color="#A0AEC0" alignment="MiddleCenter" preferredWidth="36" />
+                    <Text text="真名" fontSize="11" color="#A0AEC0" alignment="MiddleCenter" preferredWidth="38" />
+                    <Text text="总威力(局/事/地/修)" fontSize="11" color="#A0AEC0" alignment="MiddleCenter" flexibleWidth="1" />
+                    <Text text="微调" fontSize="11" color="#A0AEC0" alignment="MiddleCenter" preferredWidth="62" />
+                </HorizontalLayout>
+
+                <!-- Row: Yellow -->
+                <HorizontalLayout id="fd_row_Yellow" preferredHeight="32" spacing="2" childForceExpandWidth="false">
+                    <Text id="fd_ov_name_Yellow" text="黄" fontSize="12" fontStyle="Bold" color="#E7E52C" preferredWidth="48" />
+                    <Text id="fd_ov_loc_Yellow"  text="未部署" fontSize="11" color="#E2E8F0" preferredWidth="98" />
+                    <Text id="fd_ov_mana_Yellow" text="4" fontSize="12" fontStyle="Bold" color="#68D391" alignment="MiddleCenter" preferredWidth="40" />
+                    <Text id="fd_ov_vp_Yellow"   text="-" fontSize="11" color="#F6E05E" alignment="MiddleCenter" preferredWidth="36" />
+                    <Text id="fd_ov_tn_Yellow"   text="-" fontSize="11" color="#CBD5E0" alignment="MiddleCenter" preferredWidth="38" />
+                    <Text id="fd_ov_pow_Yellow"  text="0" fontSize="12" fontStyle="Bold" color="#FEB2B2" alignment="MiddleCenter" flexibleWidth="1" />
+                    <Button text="-1" preferredWidth="28" color="#742A2A" onClick="ui_modPower(Yellow|-1)" />
+                    <Button text="+1" preferredWidth="28" color="#22543D" onClick="ui_modPower(Yellow|1)" />
+                </HorizontalLayout>
+
+                <!-- Row: Orange -->
+                <HorizontalLayout id="fd_row_Orange" preferredHeight="32" spacing="2" childForceExpandWidth="false">
+                    <Text id="fd_ov_name_Orange" text="橙" fontSize="12" fontStyle="Bold" color="#F4641D" preferredWidth="48" />
+                    <Text id="fd_ov_loc_Orange"  text="未部署" fontSize="11" color="#E2E8F0" preferredWidth="98" />
+                    <Text id="fd_ov_mana_Orange" text="4" fontSize="12" fontStyle="Bold" color="#68D391" alignment="MiddleCenter" preferredWidth="40" />
+                    <Text id="fd_ov_vp_Orange"   text="-" fontSize="11" color="#F6E05E" alignment="MiddleCenter" preferredWidth="36" />
+                    <Text id="fd_ov_tn_Orange"   text="-" fontSize="11" color="#CBD5E0" alignment="MiddleCenter" preferredWidth="38" />
+                    <Text id="fd_ov_pow_Orange"  text="0" fontSize="12" fontStyle="Bold" color="#FEB2B2" alignment="MiddleCenter" flexibleWidth="1" />
+                    <Button text="-1" preferredWidth="28" color="#742A2A" onClick="ui_modPower(Orange|-1)" />
+                    <Button text="+1" preferredWidth="28" color="#22543D" onClick="ui_modPower(Orange|1)" />
+                </HorizontalLayout>
+
+                <!-- Row: Red -->
+                <HorizontalLayout id="fd_row_Red" preferredHeight="32" spacing="2" childForceExpandWidth="false">
+                    <Text id="fd_ov_name_Red" text="红" fontSize="12" fontStyle="Bold" color="#FC8181" preferredWidth="48" />
+                    <Text id="fd_ov_loc_Red"  text="未部署" fontSize="11" color="#E2E8F0" preferredWidth="98" />
+                    <Text id="fd_ov_mana_Red" text="4" fontSize="12" fontStyle="Bold" color="#68D391" alignment="MiddleCenter" preferredWidth="40" />
+                    <Text id="fd_ov_vp_Red"   text="-" fontSize="11" color="#F6E05E" alignment="MiddleCenter" preferredWidth="36" />
+                    <Text id="fd_ov_tn_Red"   text="-" fontSize="11" color="#CBD5E0" alignment="MiddleCenter" preferredWidth="38" />
+                    <Text id="fd_ov_pow_Red"  text="0" fontSize="12" fontStyle="Bold" color="#FEB2B2" alignment="MiddleCenter" flexibleWidth="1" />
+                    <Button text="-1" preferredWidth="28" color="#742A2A" onClick="ui_modPower(Red|-1)" />
+                    <Button text="+1" preferredWidth="28" color="#22543D" onClick="ui_modPower(Red|1)" />
+                </HorizontalLayout>
+
+                <!-- Row: Green -->
+                <HorizontalLayout id="fd_row_Green" preferredHeight="32" spacing="2" childForceExpandWidth="false">
+                    <Text id="fd_ov_name_Green" text="绿" fontSize="12" fontStyle="Bold" color="#68D391" preferredWidth="48" />
+                    <Text id="fd_ov_loc_Green"  text="未部署" fontSize="11" color="#E2E8F0" preferredWidth="98" />
+                    <Text id="fd_ov_mana_Green" text="4" fontSize="12" fontStyle="Bold" color="#68D391" alignment="MiddleCenter" preferredWidth="40" />
+                    <Text id="fd_ov_vp_Green"   text="-" fontSize="11" color="#F6E05E" alignment="MiddleCenter" preferredWidth="36" />
+                    <Text id="fd_ov_tn_Green"   text="-" fontSize="11" color="#CBD5E0" alignment="MiddleCenter" preferredWidth="38" />
+                    <Text id="fd_ov_pow_Green"  text="0" fontSize="12" fontStyle="Bold" color="#FEB2B2" alignment="MiddleCenter" flexibleWidth="1" />
+                    <Button text="-1" preferredWidth="28" color="#742A2A" onClick="ui_modPower(Green|-1)" />
+                    <Button text="+1" preferredWidth="28" color="#22543D" onClick="ui_modPower(Green|1)" />
+                </HorizontalLayout>
+
+                <!-- Row: Blue -->
+                <HorizontalLayout id="fd_row_Blue" preferredHeight="32" spacing="2" childForceExpandWidth="false">
+                    <Text id="fd_ov_name_Blue" text="蓝" fontSize="12" fontStyle="Bold" color="#63B3ED" preferredWidth="48" />
+                    <Text id="fd_ov_loc_Blue"  text="未部署" fontSize="11" color="#E2E8F0" preferredWidth="98" />
+                    <Text id="fd_ov_mana_Blue" text="4" fontSize="12" fontStyle="Bold" color="#68D391" alignment="MiddleCenter" preferredWidth="40" />
+                    <Text id="fd_ov_vp_Blue"   text="-" fontSize="11" color="#F6E05E" alignment="MiddleCenter" preferredWidth="36" />
+                    <Text id="fd_ov_tn_Blue"   text="-" fontSize="11" color="#CBD5E0" alignment="MiddleCenter" preferredWidth="38" />
+                    <Text id="fd_ov_pow_Blue"  text="0" fontSize="12" fontStyle="Bold" color="#FEB2B2" alignment="MiddleCenter" flexibleWidth="1" />
+                    <Button text="-1" preferredWidth="28" color="#742A2A" onClick="ui_modPower(Blue|-1)" />
+                    <Button text="+1" preferredWidth="28" color="#22543D" onClick="ui_modPower(Blue|1)" />
+                </HorizontalLayout>
+
+                <!-- Row: Purple -->
+                <HorizontalLayout id="fd_row_Purple" preferredHeight="32" spacing="2" childForceExpandWidth="false">
+                    <Text id="fd_ov_name_Purple" text="紫" fontSize="12" fontStyle="Bold" color="#D6BCFA" preferredWidth="48" />
+                    <Text id="fd_ov_loc_Purple"  text="未部署" fontSize="11" color="#E2E8F0" preferredWidth="98" />
+                    <Text id="fd_ov_mana_Purple" text="4" fontSize="12" fontStyle="Bold" color="#68D391" alignment="MiddleCenter" preferredWidth="40" />
+                    <Text id="fd_ov_vp_Purple"   text="-" fontSize="11" color="#F6E05E" alignment="MiddleCenter" preferredWidth="36" />
+                    <Text id="fd_ov_tn_Purple"   text="-" fontSize="11" color="#CBD5E0" alignment="MiddleCenter" preferredWidth="38" />
+                    <Text id="fd_ov_pow_Purple"  text="0" fontSize="12" fontStyle="Bold" color="#FEB2B2" alignment="MiddleCenter" flexibleWidth="1" />
+                    <Button text="-1" preferredWidth="28" color="#742A2A" onClick="ui_modPower(Purple|-1)" />
+                    <Button text="+1" preferredWidth="28" color="#22543D" onClick="ui_modPower(Purple|1)" />
+                </HorizontalLayout>
+
+                <!-- Row: White -->
+                <HorizontalLayout id="fd_row_White" preferredHeight="32" spacing="2" childForceExpandWidth="false">
+                    <Text id="fd_ov_name_White" text="白" fontSize="12" fontStyle="Bold" color="#FFFFFF" preferredWidth="48" />
+                    <Text id="fd_ov_loc_White"  text="未部署" fontSize="11" color="#E2E8F0" preferredWidth="98" />
+                    <Text id="fd_ov_mana_White" text="4" fontSize="12" fontStyle="Bold" color="#68D391" alignment="MiddleCenter" preferredWidth="40" />
+                    <Text id="fd_ov_vp_White"   text="-" fontSize="11" color="#F6E05E" alignment="MiddleCenter" preferredWidth="36" />
+                    <Text id="fd_ov_tn_White"   text="-" fontSize="11" color="#CBD5E0" alignment="MiddleCenter" preferredWidth="38" />
+                    <Text id="fd_ov_pow_White"  text="0" fontSize="12" fontStyle="Bold" color="#FEB2B2" alignment="MiddleCenter" flexibleWidth="1" />
+                    <Button text="-1" preferredWidth="28" color="#742A2A" onClick="ui_modPower(White|-1)" />
+                    <Button text="+1" preferredWidth="28" color="#22543D" onClick="ui_modPower(White|1)" />
+                </HorizontalLayout>
+
+                <!-- Action footer -->
+                <HorizontalLayout preferredHeight="28" spacing="3">
+                    <Button text="绑定棋子" color="#D69E2E" textColor="#111622" onClick="ui_bindMyPawn" />
+                    <Button id="fd_btn_expand_atk" text="攻击区:标准(2格)" color="#2D3748" onClick="ui_cycleAttackExpand" />
+                    <Button text="结算战果" color="#805AD5" onClick="ui_settleVP" />
+                    <Button text="撤回算分" color="#744210" onClick="ui_undoVP" />
+                    <Button text="播报" preferredWidth="48" color="#2B6CB0" onClick="ui_broadcastSummary" />
+                </HorizontalLayout>
+            </VerticalLayout>
+
+            <!-- TAB 2: COMBAT & LOCATIONS -->
+            <VerticalLayout id="fd_panel_combat" active="false" spacing="4" childForceExpandHeight="false" flexibleHeight="1">
+                <Panel preferredHeight="340" color="#141B29F0" padding="8 8 6 6">
+                    <Text id="fd_combat_text" text="正在扫描各地点战况..." fontSize="12" color="#E2E8F0" alignment="UpperLeft" />
+                </Panel>
+                <HorizontalLayout preferredHeight="28" spacing="4">
+                    <Button text="结算本轮战果" color="#805AD5" onClick="ui_settleVP" />
+                    <Button text="撤回算分" color="#744210" onClick="ui_undoVP" />
+                    <Button text="刷新战况" color="#2B6CB0" onClick="ui_refreshAll" />
+                    <Button text="播报胜负" color="#C53030" onClick="ui_broadcastSummary" />
+                </HorizontalLayout>
+            </VerticalLayout>
+
+            <!-- TAB 3: SKILL & RULE VALIDATION -->
+            <VerticalLayout id="fd_panel_skills" active="false" spacing="4" childForceExpandHeight="false" flexibleHeight="1">
+                <Panel preferredHeight="340" color="#141B29F0" padding="8 8 6 6">
+                    <Text id="fd_skills_text" text="正在检测技能与宝具释放条件..." fontSize="12" color="#E2E8F0" alignment="UpperLeft" />
+                </Panel>
+                <HorizontalLayout preferredHeight="28" spacing="4">
+                    <Button id="fd_btn_card_btns" text="卡牌3D按钮:开" color="#2F855A" onClick="ui_toggleAutoCardButtons" />
+                    <Button text="重新校验技能" color="#2B6CB0" onClick="ui_refreshAll" />
+                    <Button text="聊天框输出校验" color="#805AD5" onClick="ui_broadcastSkills" />
+                </HorizontalLayout>
+            </VerticalLayout>
+
+            <!-- TAB 4: TOOLS & SETTINGS -->
+            <VerticalLayout id="fd_panel_settings" active="false" spacing="5" childForceExpandHeight="false" flexibleHeight="1">
+                <HorizontalLayout preferredHeight="28" spacing="4">
+                    <Button text="绑定刚才碰的棋子" color="#D69E2E" textColor="#111622" onClick="ui_bindMyPawn" />
+                    <Button text="绑定刚才碰的战果" color="#B7791F" onClick="ui_bindMyVP" />
+                    <Button text="自动扫描绑定" color="#2B6CB0" onClick="ui_autoBind" />
+                </HorizontalLayout>
+                <Text text="指定绑定棋子 / 战果标记（先碰一下物体，再点对应颜色）：" fontSize="11" color="#A0AEC0" preferredHeight="16" />
+                <HorizontalLayout preferredHeight="24" spacing="3">
+                    <Button text="棋黄" color="#975A16" onClick="ui_bindPawnToSeat(Yellow)" />
+                    <Button text="棋橙" color="#C05621" onClick="ui_bindPawnToSeat(Orange)" />
+                    <Button text="棋红" color="#9B2C2C" onClick="ui_bindPawnToSeat(Red)" />
+                    <Button text="棋绿" color="#276749" onClick="ui_bindPawnToSeat(Green)" />
+                    <Button text="棋蓝" color="#2B6CB0" onClick="ui_bindPawnToSeat(Blue)" />
+                    <Button text="棋紫" color="#6B46C1" onClick="ui_bindPawnToSeat(Purple)" />
+                    <Button text="棋白" color="#718096" onClick="ui_bindPawnToSeat(White)" />
+                </HorizontalLayout>
+                <HorizontalLayout preferredHeight="24" spacing="3">
+                    <Button text="分黄" color="#744210" onClick="ui_bindVPToSeat(Yellow)" />
+                    <Button text="分橙" color="#9C4221" onClick="ui_bindVPToSeat(Orange)" />
+                    <Button text="分红" color="#742A2A" onClick="ui_bindVPToSeat(Red)" />
+                    <Button text="分绿" color="#22543D" onClick="ui_bindVPToSeat(Green)" />
+                    <Button text="分蓝" color="#2A4365" onClick="ui_bindVPToSeat(Blue)" />
+                    <Button text="分紫" color="#553C9A" onClick="ui_bindVPToSeat(Purple)" />
+                    <Button text="分白" color="#4A5568" onClick="ui_bindVPToSeat(White)" />
+                </HorizontalLayout>
+                <HorizontalLayout preferredHeight="26" spacing="4">
+                    <Button id="fd_btn_show_zones" text="显示攻击区框:关" color="#4A5568" onClick="ui_toggleShowAttackZones" />
+                    <Button id="fd_btn_auto_power" text="同步Power计数器:开" color="#2F855A" onClick="ui_toggleAutoPower" />
+                    <Button id="fd_btn_auto_ws" text="工坊自动加蓝:开" color="#2C7A7B" onClick="ui_toggleAutoWorkshop" />
+                </HorizontalLayout>
+                <HorizontalLayout preferredHeight="26" spacing="4">
+                    <Button id="fd_btn_auto_move_mana" text="行动移动扣蓝:开" color="#B7791F" onClick="ui_toggleAutoMoveMana" />
+                    <Button id="fd_btn_auto_atk_mana" text="出牌自动扣蓝:开" color="#C05621" onClick="ui_toggleAutoAttackMana" />
+                    <Button id="fd_btn_auto_vp" text="结算自动算分:开" color="#805AD5" onClick="ui_toggleAutoScoreVP" />
+                </HorizontalLayout>
+                <HorizontalLayout preferredHeight="26" spacing="4">
+                    <Button id="fd_btn_show_all" text="显示模式:仅活跃" color="#4A5568" onClick="ui_toggleShowAll" />
+                    <Button text="清空威力修正" color="#4A5568" onClick="ui_clearTempMods" />
+                    <Button text="重置轮次与结算" color="#9B2C2C" onClick="ui_resetMatch" />
+                </HorizontalLayout>
+                <Panel preferredHeight="115" color="#141B29F0" padding="8 8 6 6">
+                    <Text id="fd_help_text" fontSize="11" color="#CBD5E0" alignment="UpperLeft"
+                          text="【全从者/御主技能与攻击系统 v2.0】&#xA;1. 全量 479 从者 + 152 御主技能/攻击牌已注入真实费用、威力、类别与动态X公式，放入攻击区自动扣蓝并吃全Event/Objective加成。&#xA;2. 正面置于技能区/攻击区/御主位的牌自动生成 3D 触发按钮（左键发动并自动结算，右键重置本轮状态）。" />
+                </Panel>
+            </VerticalLayout>
+
+        </VerticalLayout>
+
+    </VerticalLayout>
+</Panel>
